@@ -227,28 +227,7 @@ img { display: block; max-width: 100%; }
   .datum { justify-self: end; }
 }
 
-/* ---------- Registration marks (+) instead of boxes ---------- */
-
-/* A + at a cell's top-right corner. */
-.reg {
-  position: relative;
-}
-
-.reg::before,
-.reg::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  background: var(--ink);
-  translate: 50% -50%;
-  pointer-events: none;
-}
-
-.reg::before { width: 13px; height: var(--hair); }
-.reg::after  { width: var(--hair); height: 13px; }
-
-/* An SVG overlay that draws marks at a frame's corners. */
+/* An SVG overlay that draws marks at a frame's corners (the film HUD). */
 .marks {
   position: absolute;
   inset: 0;
@@ -447,7 +426,8 @@ img { display: block; max-width: 100%; }
   .film:not(:has(.strip li)) .media { aspect-ratio: 4 / 5; }
 
   /* Narrow screens let the credit wrap to two lines rather than lose the role. */
-  .viewfinder { --cap-h: 64px; }
+  /* Room for a credit that wraps to two lines, with Play below it. */
+  .viewfinder { --cap-h: 88px; }
   .hud .title { white-space: normal; }
 }
 
@@ -632,126 +612,107 @@ img { display: block; max-width: 100%; }
 
 /* ==================== Design ==================== */
 
+/* A lookbook (Supreme), read by scrolling. Each project is a row: the piece
+   whole on the left at its own shape, the caption on the right, level with
+   the foot of the image. Nothing crops the work. */
+
 .design main {
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  column-gap: clamp(32px, 5vw, 88px);
-  row-gap: 96px;
-  padding: 40px var(--gutter) 96px;
-  align-items: start;
+  padding: 32px var(--gutter) 120px;
 }
 
-.index {
+.looks {
+  --shot-h: max(320px, calc(100svh - var(--bar-h) - 120px));
+  display: none;
+  justify-content: center;
+  row-gap: 160px;
+}
+
+.has-projects .looks { display: grid; }
+.has-projects .look-empty { display: none; }
+
+.look {
+  display: grid;
+  grid-template-columns: auto minmax(220px, 320px);
+  column-gap: clamp(32px, 5vw, 72px);
+  align-items: end;
+}
+
+.look-shot { margin: 0; }
+
+/* Whole, always: the height is capped by the viewport and the width follows
+   the image's own ratio. */
+.look-shot img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: var(--shot-h);
+}
+
+.look-shot img.has-border { border: 1px solid var(--ink); }
+
+/* Every image area is the same width (--slot-ratio, set from the widest
+   piece), with each image centered in it, so the pieces share one center line
+   and the captions form one column down the page. */
+@media (min-width: 721px) {
+  .look-shot {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    width: min(62vw, calc(var(--shot-h) * var(--slot-ratio, 0.75)));
+  }
+}
+
+/* Caption (Supreme): bold title, the medium and year, then the description. */
+.look-title,
+.look-meta {
   margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: clamp(18px, 1.7vw, 26px);
-  font-weight: 500;
-  line-height: 1.1;
-  text-transform: uppercase;
-  letter-spacing: 0;
+  font: 12px/1.5 var(--mono);
+  letter-spacing: 0.02em;
 }
 
-.index li + li { margin-top: 0.5em; }
+.look-title { font-weight: 700; }
 
-.index a {
-  display: inline;
-  padding: 0.04em 0.14em;
-  margin-left: -0.14em;
-  color: var(--dim);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  transition: color 120ms ease, background-color 120ms ease;
+.look-note {
+  margin-top: 20px;
+  max-width: 40ch;
+  font-size: 14px;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
-.index a.is-active {
-  color: var(--paper);
-  background: var(--ink);
+.look-note p { margin: 0; }
+.look-note p + p { margin-top: 0.8em; }
+.look-note .aside { color: var(--dim); }
+
+.look-link {
+  display: inline-block;
+  margin-top: 16px;
 }
 
-.index-empty { display: none; margin: 0; }
-.index:not(:has(li)) { display: none; }
-.index:not(:has(li)) + .index-empty { display: block; }
-
-.preview {
-  position: sticky;
-  top: calc(var(--bar-h) + 8px);
-  margin: 0;
-}
-
-.preview .frame {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  max-height: calc(100svh - var(--bar-h) - 96px);
-  display: grid;
-  place-items: center;
-}
-
-.preview .frame img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: opacity 200ms ease, filter 200ms ease;
-}
-
-.preview .frame img.is-swapping {
-  opacity: 0.5;
-  filter: blur(6px);
-}
-
-.preview figcaption { margin-top: 14px; }
-
-.design .idle,
-.design .preview figcaption:empty { display: none; }
-
-.design:not(:has(.index li)) .idle { display: grid; }
-.design:not(:has(.index li)) .preview img { display: none; }
-
-/* Contact sheet of every project (MSCHF store grid). */
-.sheet {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sheet:not(:has(li)) { display: none; }
-
-.sheet li { padding: 22px 22px 18px; }
-
-.sheet a {
-  display: grid;
-  gap: 10px;
-}
-
-/* Images sit faded until hovered (MSCHF store); captions stay readable. */
-.sheet img {
-  opacity: 0.35;
-  transition: opacity 200ms ease;
-}
-
-.sheet a:focus-visible img { opacity: 1; }
+.look-link::after { content: " \2192"; }
 
 @media (hover: hover) and (pointer: fine) {
-  .sheet a:hover img { opacity: 1; }
+  .look-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
-.sheet img {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
+.look-empty {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--bar-h) - 152px);
 }
 
+/* Phones: each piece full width (or as tall as the screen allows), its
+   caption beneath. */
 @media (max-width: 720px) {
-  .design main { grid-template-columns: 1fr; row-gap: 48px; }
-  .preview { position: static; }
-  .design:has(.index li) .preview { display: none; }
-  .sheet img { opacity: 1; }
+  .design main { padding-top: 24px; }
+  .looks { row-gap: 96px; }
+  .look { grid-template-columns: 1fr; row-gap: 20px; }
+
+  .look-shot img {
+    max-height: calc(100svh - var(--bar-h) - 48px);
+    margin-inline: auto;
+  }
 }
 
 /* ==================== About ==================== */

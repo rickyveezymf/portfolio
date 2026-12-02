@@ -287,64 +287,73 @@
   }
 
   // ==================== Design ====================
-  // Each link in .index is a project; hovering or focusing it shows its image
-  // in the preview, and every project also gets a cell on the contact sheet.
+  // A lookbook (Supreme), read by scrolling: each project is a row with the
+  // piece whole on the left, at its own shape, and its caption beside it.
   function design() {
-    const links = [...document.querySelectorAll('.index a')];
-    const caption = document.querySelector('.preview figcaption');
-    const sheet = document.querySelector('.sheet');
+    const projects = [...document.querySelectorAll('.projects > li')].map((li) => ({
+      ...li.dataset,
+      note: li.querySelector('.note')?.innerHTML || '',
+    }));
+    const looks = document.querySelector('.looks');
 
-    document.querySelector('.datum-count').textContent = pad(links.length);
-    if (!links.length) return;
+    document.querySelector('.datum-count').textContent = pad(projects.length);
+    if (!projects.length) return;
+    document.body.classList.add('has-projects');
 
-    const img = document.createElement('img');
-    img.alt = '';
-    document.querySelector('.preview .frame').prepend(img);
+    for (const [i, p] of projects.entries()) {
+      const look = document.createElement('article');
+      look.className = 'look';
 
-    for (const a of links) {
-      const li = document.createElement('li');
-      li.className = 'reg';
-      const cell = document.createElement('a');
-      cell.href = a.href;
-      const thumb = document.createElement('img');
-      thumb.src = a.dataset.img;
-      thumb.alt = '';
-      thumb.loading = 'lazy';
-      const label = document.createElement('span');
-      label.className = 'data';
-      label.textContent = a.textContent;
-      cell.append(thumb, label);
-      li.appendChild(cell);
-      sheet.appendChild(li);
+      const shot = document.createElement('figure');
+      shot.className = 'look-shot';
+      const img = document.createElement('img');
+      img.src = p.img;
+      img.alt = p.alt || p.title;
+      img.decoding = 'async';
+      if (i > 0) img.loading = 'lazy';
+      if ('border' in p) img.classList.add('has-border');
+      shot.appendChild(img);
+
+      const text = document.createElement('div');
+      text.className = 'look-text';
+      const title = document.createElement('h2');
+      title.className = 'look-title';
+      title.textContent = p.title;
+      text.appendChild(title);
+      const meta = [p.medium, p.year].filter(Boolean).join(', ');
+      if (meta) {
+        const line = document.createElement('p');
+        line.className = 'look-meta';
+        line.textContent = meta;
+        text.appendChild(line);
+      }
+      if (p.note) {
+        const note = document.createElement('div');
+        note.className = 'look-note';
+        note.innerHTML = p.note;
+        text.appendChild(note);
+      }
+      if (p.href) {
+        const link = document.createElement('a');
+        link.href = p.href;
+        link.className = 'look-link data';
+        link.textContent = 'View project';
+        text.appendChild(link);
+      }
+
+      look.append(shot, text);
+      looks.appendChild(look);
     }
 
-    let active = null;
-    let token = 0;
-
-    function preview(a) {
-      if (a === active) return;
-      active?.classList.remove('is-active');
-      active = a;
-      a.classList.add('is-active');
-      caption.textContent = [a.textContent, a.dataset.year, a.dataset.medium].filter(Boolean).join(' / ');
-      const mine = ++token;
-      img.classList.add('is-swapping');
-      const next = new Image();
-      next.src = a.dataset.img;
-      next.decode().catch(() => {}).then(() => {
-        if (mine !== token) return;
-        img.src = next.src;
-        img.alt = a.textContent;
-        img.classList.remove('is-swapping');
-      });
-    }
-
-    for (const a of links) {
-      a.addEventListener('pointerenter', () => preview(a));
-      a.addEventListener('focus', () => preview(a));
-    }
-
-    preview(links[0]);
+    // Every image area is the same width, sized for the widest piece, so
+    // the captions line up in one column down the page.
+    Promise.all(projects.map((p) => {
+      const probe = new Image();
+      probe.src = p.img;
+      return probe.decode().then(() => probe.naturalWidth / probe.naturalHeight, () => 0);
+    })).then((ratios) => {
+      if (!signal.aborted) looks.style.setProperty('--slot-ratio', Math.max(...ratios) || 0.75);
+    });
   }
 
   // ==================== About ====================

@@ -152,7 +152,7 @@ Section pages share a sticky top bar of four equal slots across the width: corne
 
 Below the bar, each section has one instrument:
 - **Film:** a centered 16:9 viewfinder sized so the frame, its 48px caption row and the reel strip all fit in the first viewport (capped at 1280px). On an empty phone the frame becomes 4:5. The reel strip uses 176px columns with a 24px gap.
-- **Design:** a 5fr / 7fr split, with the title index on the left and a sticky 4:3 registered preview on the right. Column gap is clamp(32px, 5vw, 88px); the contact sheet spans the full width below, 96px down. Single column at 720px.
+- **Design:** a scrolling lookbook (Supreme). Each project is a row: the piece shown whole on the left, as tall as the viewport allows minus 120px, with the width following its ratio. The caption sits to its right, clamp(32px, 5vw, 72px) away, in a 220–320px column at the foot of the image. Rows are 160px apart, and every image area is the width of the widest piece, so the captions line up. An optional 1px ink border is the only frame. At 720px and narrower the caption goes under the image.
 - **About:** the paragraph centered vertically in the viewport, with the slider and the tags pinned beneath it at 40px row gaps.
 - **Misc:** a full-viewport canvas (viewport minus the bar, at least 420px tall), with the object grid below it.
 
@@ -172,7 +172,7 @@ Square corners everywhere (0 radius). The only round forms are true circles: the
 Frames are implied, never boxed. A cell or frame is marked by a + registration mark (13px arms, hairline, centered on the corner) or by L-shaped corners (28px arms, used on the film viewfinder as HUD corners, with a center crosshair only over footage). These echo the ring's tick marks.
 
 ### Named Rules
-**The Registration Rule.** No bordered boxes or cards. Corners are marked with +, or with HUD corners on the viewfinder; the edges are left open.
+**The Whole Work Rule.** Work is shown whole, at its own shape, and never cropped into a fixed frame or boxed. No + marks around work; the only corner marks left are the film viewfinder's HUD corners. Separation comes from white space.
 
 ## Components
 

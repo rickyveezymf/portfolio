@@ -32,44 +32,51 @@
   <main>
     <h1 class="sr-only">Design</h1>
 
-    <div>
-      <!--
-        Projects. One <li> per project, in order.
-          href          where the project lives (its own page, a PDF, an external link)
-          data-img      preview image
-          data-year     year
-          data-medium   what it is (poster, identity, type, web...)
-        Example:
-          <li><a href="https://example.com" data-img="images/project.jpg" data-year="2026" data-medium="Poster">Project name</a></li>
-      -->
-      <ol class="index" aria-label="Projects">
-      </ol>
-      <p class="index-empty data">Index empty</p>
-    </div>
-
-    <figure class="preview">
-      <div class="frame">
-        <div class="idle">
-          <svg class="glyph" viewBox="-16 -16 32 32" aria-hidden="true">
-            <g class="lid">
-              <path d="M-13 0 Q0 -10 13 0 Q0 10 -13 0 Z"/>
-              <circle class="fill" r="2.6"/>
-            </g>
-          </svg>
-          <p class="data">Nothing on view yet</p>
+    <!--
+      Projects. One <li> per project, in order; the first shows on arrival.
+      Files live in projects/<name>/ (originals in projects/<name>/source/,
+      which git ignores).
+        data-title    name, as it should be written
+        data-img      the image, any shape: it is always shown whole
+        data-alt      what the image shows, for screen readers
+        data-medium   what it is (magazine, poster, identity...)
+        data-year     year
+        data-href     optional link, if the project lives somewhere
+        data-border   add it for a thin ink border around the image
+        .note         optional description, one <p> per paragraph; a
+                      paragraph with class "aside" is set in grey
+      Example:
+        <li data-title="Name" data-img="projects/name/cover.jpg" data-alt="..."
+            data-medium="Poster" data-year="2026">
+          <div class="note"><p>A sentence or two about it.</p></div>
+        </li>
+    -->
+    <ol class="projects" hidden>
+      <li data-title="jagg" data-img="projects/jagg/cover.jpg" data-medium="Anthology magazine" data-year="2024–2025"
+          data-alt="Cover of jagg, an anthology: a graffiti-covered subway car, with a police officer and a seated woman whose faces are hidden behind cartoon flowers, and the title in pink italic">
+        <div class="note">
+          <p><em>jagg</em> is an anthology magazine I organized and designed. Each page is built from media I resonate with, pulled from its original source and set against other pieces in the same frame, so the fragments contrast and play off one another.</p>
+          <p class="aside">Because the pages are made from copyrighted material, only the cover is shown here. It was made purely out of passion.</p>
         </div>
-        <svg class="marks" aria-hidden="true">
-          <defs><path id="plus" d="M-7 0 H7 M0 -7 V7"/></defs>
-          <use href="#plus" x="0" y="0"/>
-          <use href="#plus" x="100%" y="0"/>
-          <use href="#plus" x="0" y="100%"/>
-          <use href="#plus" x="100%" y="100%"/>
-        </svg>
-      </div>
-      <figcaption class="data"></figcaption>
-    </figure>
+      </li>
+      <!-- Description to come from the owner. -->
+      <li data-title="David by typography" data-year="2026" data-border data-img="projects/david-by-typography/image.png"
+          data-alt="Michelangelo's David drawn entirely in type: brackets, numerals, tildes and punctuation marks trace the figure's outline, curls and features"></li>
+    </ol>
 
-    <ul class="sheet" aria-label="Contact sheet"></ul>
+    <!-- Lookbook, read by scrolling: each piece whole on the left, its
+         caption beside it, level with the foot of the image. -->
+    <div class="looks"></div>
+
+    <div class="look-empty idle">
+      <svg class="glyph" viewBox="-16 -16 32 32" aria-hidden="true">
+        <g class="lid">
+          <path d="M-13 0 Q0 -10 13 0 Q0 10 -13 0 Z"/>
+          <circle class="fill" r="2.6"/>
+        </g>
+      </svg>
+      <p class="data">Nothing on view yet</p>
+    </div>
   </main>
 
   <script src="../assets/static.js"></script>

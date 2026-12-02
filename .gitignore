@@ -12,3 +12,6 @@ Website BG Calm/
 
 # Film masters and raw stills stay local; the site uses the web copies
 film/films/*/source/
+
+# Design originals stay local; the site uses the web copies
+design/projects/*/source/
